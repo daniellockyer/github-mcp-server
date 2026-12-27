@@ -7,6 +7,7 @@ import (
 	"maps"
 	"reflect"
 	"strings"
+	"sync"
 
 	"github.com/github/github-mcp-server/v2/pkg/inventory"
 	"github.com/google/jsonschema-go/jsonschema"
@@ -35,8 +36,12 @@ type CustomPropertyOutputValue struct {
 	raw json.RawMessage
 }
 
+var resolvedCustomPropertyValueSchema = sync.OnceValues(func() (*jsonschema.Resolved, error) {
+	return customPropertyValueSchema().Properties["value"].Resolve(nil)
+})
+
 func (v *CustomPropertyOutputValue) UnmarshalJSON(raw []byte) error {
-	schema, err := customPropertyValueSchema().Properties["value"].Resolve(nil)
+	schema, err := resolvedCustomPropertyValueSchema()
 	if err != nil {
 		return err
 	}

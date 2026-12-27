@@ -759,6 +759,7 @@ func TestTypedGovernanceCompactContracts(t *testing.T) {
 func TestTypedGovernancePropertyValueContracts(t *testing.T) {
 	for _, raw := range []string{`"prod"`, `["prod","staging"]`, `[]`, `null`} {
 		t.Run(raw, func(t *testing.T) {
+			t.Parallel()
 			var value CustomPropertyOutputValue
 			require.NoError(t, json.Unmarshal([]byte(raw), &value))
 			assert.JSONEq(t, raw, mustMarshalJSON(t, value))
@@ -766,6 +767,7 @@ func TestTypedGovernancePropertyValueContracts(t *testing.T) {
 	}
 	for _, raw := range []string{`false`, `42`, `{}`, `["prod",42]`} {
 		t.Run("invalid/"+raw, func(t *testing.T) {
+			t.Parallel()
 			var value CustomPropertyOutputValue
 			require.Error(t, json.Unmarshal([]byte(raw), &value))
 		})
